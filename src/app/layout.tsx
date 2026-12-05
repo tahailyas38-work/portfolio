@@ -54,6 +54,7 @@ export default function RootLayout({
       className={`${plusJakartaSans.variable} ${manrope.variable} ${spaceGrotesk.variable} ${fredoka.variable}`}
     >
       <head>
+        <meta name="facebook-domain-verification" content="oi0cauhnhsxr1wyrflbmy455ikonb0" />
         {/* Splash is first paint — preload tiny WebP so the fill starts immediately */}
         <link
           rel="preload"

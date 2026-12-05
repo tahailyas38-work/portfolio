@@ -221,7 +221,9 @@ export function Footer() {
       {/* Bottom bar */}
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="flex flex-col gap-2 border-t border-white/10 py-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-white/25">© 2026 {siteConfig.name}</p>
+          <p className="text-xs text-white/25">
+            © 2026 Creatives Pool, a brand of IT TRADERS, 19 KM Multan Road, Lahore.
+          </p>
           <p className="text-xs text-white/25">
             Designing thoughtful experiences and building ideas into products.
           </p>
