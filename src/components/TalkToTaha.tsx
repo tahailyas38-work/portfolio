@@ -16,7 +16,7 @@ import {
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { LoaderCircle, Mic, X } from "lucide-react";
-import Vapi from "@vapi-ai/web";
+import type Vapi from "@vapi-ai/web";
 import SpecularEdge from "@/components/SpecularEdge";
 import {
   handleVapiMessage,
@@ -695,128 +695,143 @@ export function TalkToTahaProvider({ children }: { children: ReactNode }) {
   }, [beginVapiCall, resetIdle]);
 
   useEffect(() => {
-    const vapi = new Vapi(VAPI_PUBLIC_KEY);
-    vapiRef.current = vapi;
+    // Load the Vapi SDK after first paint so it is not part of the initial page JavaScript.
+    let disposed = false;
+    let teardown: (() => void) | undefined;
 
-    const onCallStart = () => {
-      activeRef.current = true;
-      endingRef.current = false;
-      setStatus("listening");
-      setMicPromptOpen(false);
-      setMicBusy(false);
-    };
+    const setup = (vapi: Vapi) => {
+      vapiRef.current = vapi;
 
-    const onCallEnd = () => {
-      if (isIOSDevice()) {
-        setIOSAudioSession("playback");
-        setIOSAudioSession("auto");
-      }
-      if (endingRef.current) {
-        window.setTimeout(() => resetIdle(), 280);
-      } else {
+      const onCallStart = () => {
+        activeRef.current = true;
+        endingRef.current = false;
+        setStatus("listening");
+        setMicPromptOpen(false);
+        setMicBusy(false);
+      };
+
+      const onCallEnd = () => {
+        if (isIOSDevice()) {
+          setIOSAudioSession("playback");
+          setIOSAudioSession("auto");
+        }
+        if (endingRef.current) {
+          window.setTimeout(() => resetIdle(), 280);
+        } else {
+          resetIdle();
+        }
+      };
+
+      const onSpeechStart = () => {
+        if (!activeRef.current || endingRef.current) return;
+        setStatus("speaking");
+      };
+
+      const onSpeechEnd = () => {
+        if (!activeRef.current || endingRef.current) return;
+        setStatus("listening");
+      };
+
+      const onVolume = (level: number) => {
+        setVolume(Math.min(1, Math.max(0, level)));
+      };
+
+      const onMessage = (message: TranscriptMessage) => {
+        if (!message || typeof message !== "object") return;
+        if (endingRef.current) return;
+
+        void handleVapiMessage(message, { vapi });
+
+        if (message.type === "transcript" && message.transcript) {
+          setCaption(message.transcript);
+          if (message.role === "user") {
+            setCaptionRole("user");
+            if (message.transcriptType === "final") setStatus("thinking");
+          }
+          if (message.role === "assistant") {
+            setCaptionRole("assistant");
+            if (message.transcriptType === "partial") setStatus("speaking");
+          }
+        }
+
+        if (message.type === "status-update" && message.status === "thinking") {
+          setStatus("thinking");
+        }
+      };
+
+      const onError = (err: unknown) => {
+        const text = String(
+          err && typeof err === "object" && "message" in err
+            ? (err as { message: unknown }).message
+            : err ?? ""
+        ).toLowerCase();
+
+        console.warn("[TalkToTaha] vapi error:", err);
+
+        const permissionDenied =
+          text.includes("permission") ||
+          text.includes("not-allowed") ||
+          text.includes("denied") ||
+          text.includes("microphone") ||
+          text.includes("getusermedia");
+
+        if (permissionDenied) {
+          openMicPrompt(
+            isIOSDevice()
+              ? `iPhone blocked the mic. ${iosMicHelpText()}`
+              : "Microphone is blocked for this site. Tap Allow microphone to try again."
+          );
+        } else if (getIosBrowserKind() === "google-app") {
+          openMicPrompt(iosMicHelpText("google-app"));
+        } else {
+          setToast("Something went wrong starting the call. Please try again.");
+        }
+
+        try {
+          vapi.stop();
+        } catch {
+          /* ignore */
+        }
+        if (isIOSDevice()) {
+          setIOSAudioSession("playback");
+          setIOSAudioSession("auto");
+        }
         resetIdle();
-      }
-    };
+      };
 
-    const onSpeechStart = () => {
-      if (!activeRef.current || endingRef.current) return;
-      setStatus("speaking");
-    };
+      vapi.on("call-start", onCallStart);
+      vapi.on("call-end", onCallEnd);
+      vapi.on("speech-start", onSpeechStart);
+      vapi.on("speech-end", onSpeechEnd);
+      vapi.on("volume-level", onVolume);
+      vapi.on("message", onMessage);
+      vapi.on("error", onError);
 
-    const onSpeechEnd = () => {
-      if (!activeRef.current || endingRef.current) return;
-      setStatus("listening");
-    };
-
-    const onVolume = (level: number) => {
-      setVolume(Math.min(1, Math.max(0, level)));
-    };
-
-    const onMessage = (message: TranscriptMessage) => {
-      if (!message || typeof message !== "object") return;
-      if (endingRef.current) return;
-
-      void handleVapiMessage(message, { vapi });
-
-      if (message.type === "transcript" && message.transcript) {
-        setCaption(message.transcript);
-        if (message.role === "user") {
-          setCaptionRole("user");
-          if (message.transcriptType === "final") setStatus("thinking");
+      return () => {
+        vapi.removeListener("call-start", onCallStart);
+        vapi.removeListener("call-end", onCallEnd);
+        vapi.removeListener("speech-start", onSpeechStart);
+        vapi.removeListener("speech-end", onSpeechEnd);
+        vapi.removeListener("volume-level", onVolume);
+        vapi.removeListener("message", onMessage);
+        vapi.removeListener("error", onError);
+        try {
+          vapi.stop();
+        } catch {
+          /* ignore */
         }
-        if (message.role === "assistant") {
-          setCaptionRole("assistant");
-          if (message.transcriptType === "partial") setStatus("speaking");
-        }
-      }
-
-      if (message.type === "status-update" && message.status === "thinking") {
-        setStatus("thinking");
-      }
+        vapiRef.current = null;
+      };
     };
 
-    const onError = (err: unknown) => {
-      const text = String(
-        err && typeof err === "object" && "message" in err
-          ? (err as { message: unknown }).message
-          : err ?? ""
-      ).toLowerCase();
-
-      console.warn("[TalkToTaha] vapi error:", err);
-
-      const permissionDenied =
-        text.includes("permission") ||
-        text.includes("not-allowed") ||
-        text.includes("denied") ||
-        text.includes("microphone") ||
-        text.includes("getusermedia");
-
-      if (permissionDenied) {
-        openMicPrompt(
-          isIOSDevice()
-            ? `iPhone blocked the mic. ${iosMicHelpText()}`
-            : "Microphone is blocked for this site. Tap Allow microphone to try again."
-        );
-      } else if (getIosBrowserKind() === "google-app") {
-        openMicPrompt(iosMicHelpText("google-app"));
-      } else {
-        setToast("Something went wrong starting the call. Please try again.");
-      }
-
-      try {
-        vapi.stop();
-      } catch {
-        /* ignore */
-      }
-      if (isIOSDevice()) {
-        setIOSAudioSession("playback");
-        setIOSAudioSession("auto");
-      }
-      resetIdle();
-    };
-
-    vapi.on("call-start", onCallStart);
-    vapi.on("call-end", onCallEnd);
-    vapi.on("speech-start", onSpeechStart);
-    vapi.on("speech-end", onSpeechEnd);
-    vapi.on("volume-level", onVolume);
-    vapi.on("message", onMessage);
-    vapi.on("error", onError);
+    void import("@vapi-ai/web").then(({ default: VapiClient }) => {
+      if (disposed) return;
+      teardown = setup(new VapiClient(VAPI_PUBLIC_KEY));
+    });
 
     return () => {
-      vapi.removeListener("call-start", onCallStart);
-      vapi.removeListener("call-end", onCallEnd);
-      vapi.removeListener("speech-start", onSpeechStart);
-      vapi.removeListener("speech-end", onSpeechEnd);
-      vapi.removeListener("volume-level", onVolume);
-      vapi.removeListener("message", onMessage);
-      vapi.removeListener("error", onError);
-      try {
-        vapi.stop();
-      } catch {
-        /* ignore */
-      }
-      vapiRef.current = null;
+      disposed = true;
+      teardown?.();
     };
   }, [openMicPrompt, resetIdle]);
 

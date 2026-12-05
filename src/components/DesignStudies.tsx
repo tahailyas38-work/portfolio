@@ -124,6 +124,8 @@ function StudySheet({ study, onClose }: { study: Study; onClose: () => void }) {
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={section.image}
                     alt={`${study.title} - portion ${i + 1}`}
                     className="block w-full"
@@ -379,6 +381,8 @@ export function DesignStudies() {
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
+                  loading="lazy"
+                  decoding="async"
                   src={study.cardImage}
                   alt=""
                   draggable={false}

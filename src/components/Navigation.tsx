@@ -15,7 +15,7 @@ function BrandMark({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      aria-label="Back to top"
+      aria-label="Taha, back to top"
       className="flex shrink-0 items-center gap-2 sm:gap-2.5 transition-opacity hover:opacity-70"
     >
       <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#ececee] sm:size-10">

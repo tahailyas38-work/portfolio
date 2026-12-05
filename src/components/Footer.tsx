@@ -80,7 +80,7 @@ export function Footer() {
                 type="button"
                 onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
                 className="inline-block transition-opacity hover:opacity-60"
-                aria-label="Back to top"
+                aria-label="Taha, back to top"
               >
                 <span className="font-brand text-[22px] font-semibold leading-none tracking-tight text-white sm:text-[24px]">
                   Taha
@@ -119,6 +119,7 @@ export function Footer() {
                   <LinkedInIcon className="h-4 w-4" />
                 </a>
                 <span
+                  role="img"
                   aria-label="Instagram (coming soon)"
                   title="Coming soon"
                   className={`${iconBtn} cursor-default hover:border-white/15 hover:text-white/50`}

@@ -55,9 +55,9 @@ export default function WorkPage() {
             </h2>
 
             <div className="space-y-28 lg:space-y-40">
-              {caseStudies.map((project) => (
+              {caseStudies.map((project, i) => (
                 <div key={project.id} id={project.id}>
-                  <CaseStudyCard project={project} />
+                  <CaseStudyCard project={project} eager={i === 0} />
                 </div>
               ))}
             </div>

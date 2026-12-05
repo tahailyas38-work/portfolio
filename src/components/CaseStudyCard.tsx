@@ -26,7 +26,7 @@ function StatusPill({ status }: { status: "Live" | "Designed" }) {
   );
 }
 
-export function CaseStudyCard({ project }: { project: CaseStudyItem }) {
+export function CaseStudyCard({ project, eager = false }: { project: CaseStudyItem; eager?: boolean }) {
   return (
     <article className="grid items-center gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16 xl:gap-24">
       <div className="lg:py-4">
@@ -62,7 +62,7 @@ export function CaseStudyCard({ project }: { project: CaseStudyItem }) {
       >
         {project.image && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={project.image} alt={`${project.title} preview`} className="h-full w-full object-cover" />
+          <img loading={eager ? "eager" : "lazy"} decoding="async" src={project.image} alt={`${project.title} preview`} className="h-full w-full object-cover" />
         )}
       </div>
     </article>

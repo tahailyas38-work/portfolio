@@ -36,6 +36,7 @@ function ProjectImage({ project, mobile = false }: { project: (typeof PROJECTS)[
       {project.image && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
+          decoding="async"
           src={project.image}
           alt={`${project.title} preview`}
           className="absolute inset-0 h-full w-full object-cover object-center"
@@ -209,6 +210,7 @@ export function SideProjects() {
                 <div
                   key={p.id}
                   aria-hidden={i !== current}
+                  inert={i !== current}
                   className="absolute inset-0 grid grid-cols-[55%_45%] transition-transform duration-500 will-change-transform"
                   style={{
                     transform: `translateX(${(i - current) * 100}%)`,

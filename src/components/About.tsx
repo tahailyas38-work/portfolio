@@ -151,6 +151,7 @@ function GlassCard({
                 <LinkedInIcon className="h-3.5 w-3.5" />
               </a>
               <span
+                role="img"
                 aria-label="Instagram (coming soon)"
                 title="Coming soon"
                 className={`${iconBtn} cursor-default opacity-55 hover:border-[#e6e6e6] hover:text-gray-500`}

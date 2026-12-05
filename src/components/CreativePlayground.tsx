@@ -183,6 +183,8 @@ function MediaCarousel({
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
+              loading="lazy"
+              decoding="async"
               src={src}
               alt=""
               className={`box-border h-full w-full object-center ${

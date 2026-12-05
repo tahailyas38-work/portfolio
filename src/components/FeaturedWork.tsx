@@ -155,6 +155,8 @@ function ProjectVisual({
         {project.image && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
+            loading="lazy"
+            decoding="async"
             src={project.image}
             alt={`${project.title} preview`}
             className="absolute inset-0 h-full w-full object-cover object-center"
@@ -238,6 +240,8 @@ export function FeaturedWork() {
                         {project.image && (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
+                            loading="lazy"
+                            decoding="async"
                             src={project.image}
                             alt={`${project.title} preview`}
                             className="absolute inset-0 h-full w-full object-cover object-center"

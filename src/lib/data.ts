@@ -580,7 +580,7 @@ export const caseStudies: {
     tags: ["Web", "Consumer", "Revamp"],
     status: "Live",
     gradient: "linear-gradient(135deg, #fff1f2 0%, #fda4af 100%)",
-    image: "/projects/case-studies/investor-hub.jpg",
+    image: "/projects/case-studies/investor-hub.webp",
   },
   {
     id: "affiliate-platform-revamp",
@@ -590,7 +590,7 @@ export const caseStudies: {
     tags: ["Web", "Consumer", "Revamp"],
     status: "Live",
     gradient: "linear-gradient(135deg, #fffbeb 0%, #fcd88a 100%)",
-    image: "/projects/case-studies/affiliate-platform-revamp.jpg",
+    image: "/projects/case-studies/affiliate-platform-revamp.webp",
   },
   {
     id: "propone-mobile-app",
@@ -600,7 +600,7 @@ export const caseStudies: {
     tags: ["Mobile", "Consumer", "UX Design"],
     status: "Live",
     gradient: "linear-gradient(135deg, #faf5ff 0%, #d8b4fe 100%)",
-    image: "/projects/case-studies/propone-mobile-app.jpg",
+    image: "/projects/case-studies/propone-mobile-app.webp",
   },
   {
     id: "propforce-crm",
@@ -654,7 +654,7 @@ export const sideProjects: {
     tags: ["E-Commerce", "UX/UI Design"],
     status: "Live",
     gradient: "linear-gradient(135deg, #fdf6f0 0%, #e8c9b0 100%)",
-    image: "/projects/side-projects/the-bare-edit.jpg",
+    image: "/projects/side-projects/the-bare-edit.webp",
     href: "https://thebareedit.pk",
   },
   {
@@ -665,7 +665,7 @@ export const sideProjects: {
     tags: ["E-Commerce", "UX/UI Design"],
     status: "Live",
     gradient: "linear-gradient(135deg, #18181b 0%, #3f3f46 100%)",
-    image: "/projects/side-projects/protect-it.jpg",
+    image: "/projects/side-projects/protect-it.webp",
     href: "https://protectit.pk",
   },
   {
@@ -676,7 +676,7 @@ export const sideProjects: {
     tags: ["Brand", "UX/UI Design"],
     status: "Live",
     gradient: "linear-gradient(135deg, #f0faf5 0%, #a7e8c4 100%)",
-    image: "/projects/side-projects/afja-trading.jpg",
+    image: "/projects/side-projects/afja-trading.webp",
     href: "https://afjatrading.com",
   },
 ];
